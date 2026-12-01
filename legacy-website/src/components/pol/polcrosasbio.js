@@ -20,7 +20,7 @@ const PolCrosasBio = () => (
       {/* links block */}
       <div className="border-b border-black p-6 flex flex-col text-sm font-bold">
         <div className="flex flex-col gap-3">
-          <a href="https://www.instagram.com/huidaespectacular1999" target="_blank" rel="noreferrer" className="hover:opacity-50">instagram</a>
+          <a href="https://www.instagram.com/polcrosas" target="_blank" rel="noreferrer" className="hover:opacity-50">instagram</a>
           <a href="https://x.com/polcrosas" target="_blank" rel="noreferrer" className="hover:opacity-50">twitter</a>
           <a href="https://vimeo.com/pol" target="_blank" rel="noreferrer" className="hover:opacity-50">vimeo</a>
           <a href="https://www.youtube.com/@polcrosas" target="_blank" rel="noreferrer" className="hover:opacity-50">youtube</a>

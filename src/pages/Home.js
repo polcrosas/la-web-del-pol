@@ -753,7 +753,7 @@ const Home = () => {
             His work has been shown at CCCB, Tabakalera, La Capella, Hangar.org and Gallery46. He has curated at Tabakalera, Arts Santa Mònica and Pumarejo, and has published or self-published over 20 fanzines, artist books and catalogs, including tapetum lucidum (2024) and the design of Miguel Noguera's Mundo Violencia (2026).
           </p>
           <div className="bio-socials">
-            <a href="https://www.instagram.com/huidaespectacular1999" target="_blank" rel="noreferrer">instagram</a>
+            <a href="https://www.instagram.com/polcrosas" target="_blank" rel="noreferrer">instagram</a>
             <a href="https://x.com/polcrosas" target="_blank" rel="noreferrer">twitter</a>
             <a href="https://vimeo.com/pol" target="_blank" rel="noreferrer">vimeo</a>
             <a href="https://www.youtube.com/@polcrosas" target="_blank" rel="noreferrer">youtube</a>
