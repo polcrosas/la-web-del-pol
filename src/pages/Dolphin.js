@@ -158,21 +158,46 @@ const Dolphin = () => {
       }
     };
 
-    // Beach splat
+    // Beach splat — fetch bytes manually to avoid CORS issues in Spark's worker
     setStatusMsg('loading beach…');
-    const splatMesh = new SplatMesh({
-      url: BEACH_SPZ_URL,
-      onProgress: (e) => {
-        if (e.total > 0) setLoadingProgress(Math.round((e.loaded / e.total) * 50));
-      },
-      onLoad: () => {
+    let splatMesh;
+    (async () => {
+      try {
+        const resp = await fetch(BEACH_SPZ_URL);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const total = parseInt(resp.headers.get('content-length') || '0', 10);
+        let loaded = 0;
+        const reader = resp.body.getReader();
+        const chunks = [];
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          if (total > 0) setLoadingProgress(Math.round((loaded / total) * 50));
+        }
+        const fileBytes = new Uint8Array(chunks.reduce((acc, c) => acc + c.byteLength, 0));
+        let offset = 0;
+        for (const chunk of chunks) { fileBytes.set(chunk, offset); offset += chunk.byteLength; }
+
+        splatMesh = new SplatMesh({
+          fileBytes,
+          fileName: 'full_res.spz',
+          onLoad: () => {
+            splatLoaded = true;
+            setLoadingProgress(prev => Math.max(prev, 50));
+            setStatusMsg('loading dolphin…');
+            checkAllLoaded();
+          },
+        });
+        scene.add(splatMesh);
+      } catch (err) {
+        console.error('Splat load error:', err);
+        // Still allow dolphin to show even if splat fails
         splatLoaded = true;
-        setLoadingProgress(prev => Math.max(prev, 50));
-        setStatusMsg('loading dolphin…');
         checkAllLoaded();
-      },
-    });
-    scene.add(splatMesh);
+      }
+    })();
 
     // Dolphin GLB
     const gltfLoader = new GLTFLoader();
