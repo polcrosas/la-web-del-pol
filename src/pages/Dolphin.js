@@ -104,7 +104,11 @@ const Dolphin = () => {
     rendererRef.current = renderer;
 
     // ── Spark ─────────────────────────────────────────────────────────────
-    const spark = new SparkRenderer({ renderer });
+    let needsRender = true;
+    const spark = new SparkRenderer({
+      renderer,
+      onDirty: () => { needsRender = true; },
+    });
     sparkRef.current = spark;
 
     // ── Scene & Camera ────────────────────────────────────────────────────
@@ -253,16 +257,13 @@ const Dolphin = () => {
     );
 
     // ── Render loop ───────────────────────────────────────────────────────
-    let needsRender = true;
-    spark.onDirty = () => { needsRender = true; };
-
+    // spark.update() sorts splats async each frame; spark.render() draws them.
+    // Always render every frame so async sort results appear immediately.
     const animate = () => {
       animFrameRef.current = requestAnimationFrame(animate);
       controls.update();
-      if (needsRender || controls.enabled) {
-        spark.render(scene, camera);
-        needsRender = false;
-      }
+      spark.update({ scene, camera }); // async sort — fire and forget
+      spark.render(scene, camera);
     };
     animate();
 
