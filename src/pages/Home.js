@@ -108,6 +108,21 @@ const Home = () => {
   const projects = [
     // 2026
     {
+      id: 'ecco_aftermath',
+      title: 'ecco aftermath',
+      description: 'an open notebook across decaying dolphin skin, 2026',
+      year: '2026',
+      image: 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/dofi.jpg',
+      isExternal: false,
+      content: {
+        image: 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/IMG_8222+Compressed.jpg',
+        noBrightness: true,
+        linksBelow: [
+          { text: 'go to site', url: 'https://polcrosas.com/dolphin' }
+        ]
+      }
+    },
+    {
       id: 'mundo_violencia',
       title: 'mundo violencia',
       description: "design of miguel noguera's fanzine",
@@ -437,7 +452,7 @@ const Home = () => {
   const blanksNeeded = itemsPerRow - (projects.length % itemsPerRow);
   const blankSquares = blanksNeeded === itemsPerRow ? [] : Array(blanksNeeded).fill(null);
 
-  const SINGLE_IMAGE_PROJECTS = ['mundo_violencia', 'cundits', 'carglass'];
+  const SINGLE_IMAGE_PROJECTS = ['ecco_aftermath', 'mundo_violencia', 'cundits', 'carglass'];
 
   const handleProjectClick = (project) => {
     setBioOpen(false); // Close bio when opening a project
