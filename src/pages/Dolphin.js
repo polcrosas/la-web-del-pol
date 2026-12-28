@@ -206,34 +206,33 @@ const Dolphin = () => {
       (gltf) => {
         const model = gltf.scene;
 
-        // Collect all meshes and apply graffiti texture as a decal overlay
+        // Collect meshes first, then mutate — avoids traverse() visiting
+        // newly-added overlay children and causing infinite recursion.
+        const meshes = [];
         model.traverse((child) => {
-          if (child.isMesh) {
-            // Keep original material but add graffiti as an overlay via
-            // a second material layer using MeshBasicMaterial blended on top.
-            // We replace the material with a custom one that blends the original
-            // albedo with the graffiti canvas.
-            const origMap = child.material?.map || null;
+          if (child.isMesh) meshes.push(child);
+        });
 
-            child.material = new THREE.MeshStandardMaterial({
-              map: origMap,
-              roughness: 0.6,
-              metalness: 0.05,
-            });
+        meshes.forEach((child) => {
+          const origMap = child.material?.map || null;
+          child.material = new THREE.MeshStandardMaterial({
+            map: origMap,
+            roughness: 0.6,
+            metalness: 0.05,
+          });
 
-            // Graffiti overlay mesh (same geometry, transparent canvas texture)
-            const overlayMat = new THREE.MeshBasicMaterial({
-              map: grafTexture,
-              transparent: true,
-              depthWrite: false,
-              blending: THREE.NormalBlending,
-            });
-            const overlayMesh = new THREE.Mesh(child.geometry, overlayMat);
-            overlayMesh.renderOrder = 1;
-            child.add(overlayMesh);
+          // Graffiti overlay: same geometry, transparent canvas texture on top
+          const overlayMat = new THREE.MeshBasicMaterial({
+            map: grafTexture,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.NormalBlending,
+          });
+          const overlayMesh = new THREE.Mesh(child.geometry, overlayMat);
+          overlayMesh.renderOrder = 1;
+          child.add(overlayMesh);
 
-            dolphinMeshRef.current = child; // last mesh wins; fine for single-mesh GLBs
-          }
+          dolphinMeshRef.current = child; // last mesh wins; fine for single-mesh GLBs
         });
 
         scene.add(model);
