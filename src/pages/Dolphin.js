@@ -7,8 +7,8 @@ import { database } from '../firebase';
 import { ref, onValue, push, remove, get } from 'firebase/database';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const BEACH_SPZ_URL = '/full_res.spz';
-const DOLPHIN_GLB_URL = '/dolphin.glb';
+const BEACH_SPZ_URL = 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/full_res.spz';
+const DOLPHIN_GLB_URL = 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/dolphin.glb';
 const GRAFFITI_CANVAS_SIZE = 2048;
 const SPRAY_RADIUS = 40;       // px on the graffiti canvas
 const SPRAY_DENSITY = 60;      // dots per spray event
