@@ -406,38 +406,57 @@ const Dolphin = () => {
       }
     })();
 
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.load(DOLPHIN_GLB_URL,
-      (gltf) => {
+    // Use fetch() instead of GLTFLoader.load() — avoids XHR CORS issues on mobile Safari/Android
+    (async () => {
+      try {
+        setStatusMsg('fetching dolphin model…');
+        const resp = await fetch(DOLPHIN_GLB_URL);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        setStatusMsg('downloading dolphin model…');
+        const arrayBuffer = await resp.arrayBuffer();
         setStatusMsg('parsing mesh geometry…');
-        const model = gltf.scene;
+        const gltfLoader = new GLTFLoader();
+        gltfLoader.parse(arrayBuffer, '',
+          (gltf) => {
+            const model = gltf.scene;
 
-        // Scale up, rotate to face left, lower to sit on the splat mesh
-        model.scale.setScalar(3);
-        model.rotation.y = Math.PI / 2; // 90° right (180° from previous)
-        model.position.set(0, 0.2, 0);   // lower — sitting on the mesh
+            // Scale up, rotate to face left, lower to sit on the splat mesh
+            model.scale.setScalar(3);
+            model.rotation.y = Math.PI / 2;
+            model.position.set(0, 0.2, 0);
 
-        const meshes = [];
-        model.traverse((child) => { if (child.isMesh) meshes.push(child); });
-        meshes.forEach((child) => {
-          const origMap = child.material?.map || null;
-          child.material = new THREE.MeshStandardMaterial({ map: origMap, roughness: 0.6, metalness: 0.05 });
-          const overlayMat = new THREE.MeshBasicMaterial({
-            map: grafTexture, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
-          });
-          const overlayMesh = new THREE.Mesh(child.geometry, overlayMat);
-          overlayMesh.renderOrder = 1;
-          child.add(overlayMesh);
-          dolphinMeshRef.current = child;
-        });
-        setStatusMsg('building graffiti texture…');
-        scene.add(model);
+            const meshes = [];
+            model.traverse((child) => { if (child.isMesh) meshes.push(child); });
+            meshes.forEach((child) => {
+              const origMap = child.material?.map || null;
+              child.material = new THREE.MeshStandardMaterial({ map: origMap, roughness: 0.6, metalness: 0.05 });
+              const overlayMat = new THREE.MeshBasicMaterial({
+                map: grafTexture, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+              });
+              const overlayMesh = new THREE.Mesh(child.geometry, overlayMat);
+              overlayMesh.renderOrder = 1;
+              child.add(overlayMesh);
+              dolphinMeshRef.current = child;
+            });
+            setStatusMsg('building graffiti texture…');
+            scene.add(model);
+            gltfLoaded = true;
+            checkAllLoaded();
+          },
+          (err) => {
+            console.error('GLTFLoader parse error', err);
+            setStatusMsg(`GLB parse failed: ${err?.message || err}`);
+            gltfLoaded = true;
+            checkAllLoaded();
+          }
+        );
+      } catch (err) {
+        console.error('GLB fetch error', err);
+        setStatusMsg(`GLB fetch failed: ${err?.message || err}`);
         gltfLoaded = true;
         checkAllLoaded();
-      },
-      (_xhr) => {},
-      (err) => { console.error('GLTFLoader error', err); gltfLoaded = true; checkAllLoaded(); }
-    );
+      }
+    })();
 
     const animate = () => {
       animFrameRef.current = requestAnimationFrame(animate);
