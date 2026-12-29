@@ -48,13 +48,11 @@ const Home = () => {
     {
       id: 'ecco_aftermath',
       title: 'ecco aftermath',
-      description: 'an open notebook across decaying dolphin skin, 2026',
+      description: 'an open notebook across decaying dolphin skin',
       year: '2026',
       image: 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/dofi.jpg',
       isExternal: false,
       content: {
-        image: 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/IMG_8222+Compressed.jpg',
-        noBrightness: true,
         linksBelow: [
           { text: 'go to site', url: '/dolphin' }
         ]
@@ -925,7 +923,7 @@ const Home = () => {
                                         <button
                                           key={i}
                                           onClick={() => navigate(link.url)}
-                                          style={{ display: 'inline-block', padding: '10px 20px', border: '1px solid #000', background: '#fff', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }}
+                                          style={{ display: 'inline-block', padding: '10px 20px', border: '1px solid #000', background: '#fff', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit', color: '#000' }}
                                         >
                                           {link.text}
                                         </button>
