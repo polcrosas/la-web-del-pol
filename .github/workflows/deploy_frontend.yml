@@ -1,4 +1,4 @@
-name: Build frontend to S3
+yname: Build frontend to S3
 
 on:
   push:
