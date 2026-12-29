@@ -26,25 +26,34 @@
   object-fit: contain;
 }
 
-/* Hide video controls completely */
-.loading-video::-webkit-media-controls {
+/* Hide video controls completely on all browsers including iOS Safari */
+video::-webkit-media-controls {
   display: none !important;
 }
 
-.loading-video::-webkit-media-controls-enclosure {
+video::-webkit-media-controls-enclosure {
   display: none !important;
 }
 
-.loading-video::-webkit-media-controls-panel {
+video::-webkit-media-controls-panel {
   display: none !important;
 }
 
-.loading-video::-webkit-media-controls-play-button {
+video::-webkit-media-controls-play-button {
   display: none !important;
 }
 
-.loading-video::-webkit-media-controls-start-playback-button {
+video::-webkit-media-controls-start-playback-button {
   display: none !important;
+}
+
+video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+}
+
+/* iOS Safari: prevent the native play button overlay */
+video {
+  -webkit-appearance: none;
 }
 
 @media (max-width: 768px) {

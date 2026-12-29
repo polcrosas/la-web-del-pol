@@ -41,6 +41,7 @@ const Home = () => {
   const [muImagesLoaded, setMuImagesLoaded] = useState(false);
   const [singleImageLoaded, setSingleImageLoaded] = useState({});
   const dropdownRef = useRef(null);
+  const loadingVideoRef = useRef(null);
 
   const projects = [
     // 2026
@@ -385,6 +386,13 @@ const Home = () => {
     }
   ];
 
+  // Force-play loading video on iOS (suppresses native play button overlay)
+  useEffect(() => {
+    if (loadingVideoRef.current) {
+      loadingVideoRef.current.play().catch(() => {});
+    }
+  });
+
   // Check for preferred start page (for iOS PWA)
   useEffect(() => {
     const preferredPage = localStorage.getItem('preferredStartPage');
@@ -722,14 +730,17 @@ const Home = () => {
     return (
       <div className="loading-screen">
         <video
+          ref={loadingVideoRef}
           autoPlay
           loop
           muted
           playsInline
+          webkit-playsinline="true"
           className="loading-video"
           controls={false}
           preload="auto"
           onLoadedData={(e) => e.target.play().catch(() => {})}
+          onCanPlay={(e) => e.target.play().catch(() => {})}
         >
           <source src="/charging_gif.mp4" type="video/mp4" />
         </video>
