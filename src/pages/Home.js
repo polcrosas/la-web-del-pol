@@ -41,70 +41,7 @@ const Home = () => {
   const [muImagesLoaded, setMuImagesLoaded] = useState(false);
   const [singleImageLoaded, setSingleImageLoaded] = useState({});
   const dropdownRef = useRef(null);
-  
-  // Check for preferred start page (for iOS PWA)
-  useEffect(() => {
-    const preferredPage = localStorage.getItem('preferredStartPage');
-    // Only redirect if coming from standalone mode (PWA) and on home page
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-                         window.navigator.standalone === true;
-    
-    if (isStandalone && preferredPage === '/mtg') {
-      navigate('/mtg');
-    }
-  }, [navigate]);
-  
-  // Preload all project images
-  useEffect(() => {
-    const imageUrls = projects.map(p => p.image);
-    let loaded = 0;
-    
-    const loadImage = (url) => {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          loaded++;
-          setLoadedCount(loaded);
-          resolve();
-        };
-        img.onerror = () => {
-          loaded++;
-          setLoadedCount(loaded);
-          resolve(); // Still resolve to not block the loading screen
-        };
-        img.src = url;
-      });
-    };
-    
-    Promise.all(imageUrls.map(loadImage)).then(() => {
-      setImagesLoaded(true);
-    });
-  }, []);
-  
-  // Update itemsPerRow based on actual grid behavior
-  // CSS uses: grid-template-columns: repeat(auto-fill, minmax(400px, 1fr))
-  useEffect(() => {
-    const updateItemsPerRow = () => {
-      const containerWidth = window.innerWidth - 40; // Account for margins (20px each side)
-      const minCardWidth = 400;
-      
-      // Calculate how many 400px cards can fit
-      const columns = Math.floor(containerWidth / minCardWidth);
-      
-      // Ensure at least 1 column
-      setItemsPerRow(Math.max(1, columns));
-    };
-    
-    // Set initial value
-    updateItemsPerRow();
-    
-    // Add event listener for window resize
-    window.addEventListener('resize', updateItemsPerRow);
-    
-    // Cleanup
-    return () => window.removeEventListener('resize', updateItemsPerRow);
-  }, []);
-  
+
   const projects = [
     // 2026
     {
@@ -118,7 +55,7 @@ const Home = () => {
         image: 'https://cati-eclipse.s3.eu-west-2.amazonaws.com/IMG_8222+Compressed.jpg',
         noBrightness: true,
         linksBelow: [
-          { text: 'go to site', url: 'https://polcrosas.com/dolphin' }
+          { text: 'go to site', url: '/dolphin' }
         ]
       }
     },
@@ -447,6 +384,70 @@ const Home = () => {
       }
     }
   ];
+
+  // Check for preferred start page (for iOS PWA)
+  useEffect(() => {
+    const preferredPage = localStorage.getItem('preferredStartPage');
+    // Only redirect if coming from standalone mode (PWA) and on home page
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                         window.navigator.standalone === true;
+    
+    if (isStandalone && preferredPage === '/mtg') {
+      navigate('/mtg');
+    }
+  }, [navigate]);
+  
+  // Preload all project images
+  useEffect(() => {
+    const imageUrls = projects.map(p => p.image);
+    let loaded = 0;
+    
+    const loadImage = (url) => {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          loaded++;
+          setLoadedCount(loaded);
+          resolve();
+        };
+        img.onerror = () => {
+          loaded++;
+          setLoadedCount(loaded);
+          resolve(); // Still resolve to not block the loading screen
+        };
+        img.src = url;
+      });
+    };
+    
+    Promise.all(imageUrls.map(loadImage)).then(() => {
+      setImagesLoaded(true);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  
+  // Update itemsPerRow based on actual grid behavior
+  // CSS uses: grid-template-columns: repeat(auto-fill, minmax(400px, 1fr))
+  useEffect(() => {
+    const updateItemsPerRow = () => {
+      const containerWidth = window.innerWidth - 40; // Account for margins (20px each side)
+      const minCardWidth = 400;
+      
+      // Calculate how many 400px cards can fit
+      const columns = Math.floor(containerWidth / minCardWidth);
+      
+      // Ensure at least 1 column
+      setItemsPerRow(Math.max(1, columns));
+    };
+    
+    // Set initial value
+    updateItemsPerRow();
+    
+    // Add event listener for window resize
+    window.addEventListener('resize', updateItemsPerRow);
+    
+    // Cleanup
+    return () => window.removeEventListener('resize', updateItemsPerRow);
+  }, []);
 
   // Calculate how many blank squares needed to fill the row
   const blanksNeeded = itemsPerRow - (projects.length % itemsPerRow);
@@ -907,17 +908,28 @@ const Home = () => {
 
                                 {projects.find(p => p.id === openProject).content.linksBelow && (
                                   <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '20px', marginBottom: '20px', flexWrap: 'wrap' }}>
-                                    {projects.find(p => p.id === openProject).content.linksBelow.map((link, i) => (
-                                      <a
-                                        key={i}
-                                        href={link.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{ display: 'inline-block', padding: '10px 20px', border: '1px solid #000' }}
-                                      >
-                                        {link.text}
-                                      </a>
-                                    ))}
+                                    {projects.find(p => p.id === openProject).content.linksBelow.map((link, i) => {
+                                      const isInternal = link.url.startsWith('/');
+                                      return isInternal ? (
+                                        <button
+                                          key={i}
+                                          onClick={() => navigate(link.url)}
+                                          style={{ display: 'inline-block', padding: '10px 20px', border: '1px solid #000', background: '#fff', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }}
+                                        >
+                                          {link.text}
+                                        </button>
+                                      ) : (
+                                        <a
+                                          key={i}
+                                          href={link.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          style={{ display: 'inline-block', padding: '10px 20px', border: '1px solid #000' }}
+                                        >
+                                          {link.text}
+                                        </a>
+                                      );
+                                    })}
                                   </div>
                                 )}
 
